@@ -42,17 +42,21 @@ Requirements:
 
 ### 4. Datasets
 
-#### 4a. Tool-calling datasets (A and B)
+#### 4a. Tool-calling datasets (A, B, and C)
 
-For each candidate dataset specify:
-- Name, source, and URL.
-- Number of examples (train / validation / test).
-- Tool schema format (JSON, OpenAI function-call format, etc.).
-- Domain and tool types covered.
-- Why it is a good candidate for the A or B role (i.e. what makes A and B sufficiently disjoint).
+Three datasets are used to cover three distinct sequential transitions (A→B, B→C, A→C). For each dataset specify:
+
+| | Dataset A | Dataset B | Dataset C |
+|---|---|---|---|
+| Name | | | |
+| Source / URL | | | |
+| Size (train / val / test) | | | |
+| Tool schema format | | | |
+| Domains and tool types | | | |
+| Disjoint from the other two | | | |
 
 Requirements:
-- A and B must have non-overlapping tool schemas and domains.
+- All three datasets must have non-overlapping tool schemas and domains.
 - Each split must be large enough for meaningful fine-tuning (minimum guidance: ≥1 000 training examples per dataset).
 - Specify the exact train/validation/test split ratios or sizes.
 
@@ -70,9 +74,18 @@ The ambiguity dataset will be constructed from scratch. Specify:
 
 #### 5a. Sequential fine-tuning protocol
 
-- Exact sequence: pre-trained base → SFT on A → SFT on B.
+Three sequential transitions are studied, each with exactly two fine-tuning stages:
+
+| Transition | Stage 1 | Stage 2 |
+|------------|---------|---------|
+| A → B | SFT on A | SFT on B |
+| B → C | SFT on B | SFT on C |
+| A → C | SFT on A | SFT on C |
+
+For each transition, report tool accuracy on the first dataset after stage 2 (forgetting) and on the second dataset after stage 2 (acquisition).
+
+Specify:
 - Whether any continual learning baselines are included (e.g. EWC, LoRA replay, joint training upper bound).
-- Checkpoint saving strategy.
 
 #### 5b. Ambiguity-aware training protocol
 
@@ -91,21 +104,29 @@ Specify or give a search range for:
 
 #### 5d. Hardware and runtime estimates
 
-- GPU configuration (number of 3090s, VRAM usage target).
-- Estimated wall-clock time per training run.
-- Framework: Transformers, TRL, DeepSpeed, etc.
+Estimates depend on model size and fine-tuning mode. Fill in once models are selected.
+
+| Configuration | GPU configuration | VRAM per GPU | Estimated time per run |
+|---|---|---|---|
+| 4B model — full fine-tune | | | |
+| 4B model — LoRA | | | |
+| 1B model — full fine-tune | | | |
+| 1B model — LoRA | | | |
+| 0.5B model — full fine-tune | | | |
+| 0.5B model — LoRA | | | |
 
 ### 6. Evaluation metrics
 
 For each metric specify its formula or reference implementation, and which research question it addresses.
 
 Mandatory metrics:
-- **Tool accuracy on A after training on B** — primary forgetting metric.
-- **Tool accuracy on B** — acquisition metric.
-- **JSON / schema validity rate** — syntactic forgetting metric.
+- **Tool accuracy on the first dataset after sequential training** — primary forgetting metric, reported for all three transitions (A→B, B→C, A→C).
+- **Tool accuracy on the second dataset** — acquisition metric, reported for all three transitions.
+- **JSON / schema validity rate** — syntactic forgetting metric, reported per transition and per dataset.
 - **Semantic error breakdown** — wrong tool selected, wrong argument name, wrong argument value.
 - **Clarification precision / recall** — on the ambiguity test set: fraction of ambiguous requests correctly identified, fraction of unambiguous requests incorrectly flagged.
-- **Backward transfer (BWT)** and **Forward transfer (FWT)** — standard continual learning metrics.
+- **Backward transfer (BWT)** — measures how learning the second dataset affects performance on the first. Formula: BWT = R_{T_1, T_2} − R_{T_1, T_1}; negative = forgetting. Reported per transition.
+- **Forward transfer (FWT)** — measures whether training on the first dataset improves performance on the second before that second stage. Formula: FWT = R_{T_2, T_1} − R_{T_2, \text{base}}. Reported per transition.
 
 Optional but encouraged:
 - Perplexity on held-out splits.
@@ -117,10 +138,10 @@ List every baseline and its purpose:
 
 | Baseline | Description | Purpose |
 |----------|-------------|---------|
-| Joint training | Train on A ∪ B simultaneously | Forgetting upper bound |
+| Joint training | Train on A ∪ B simultaneously (per transition) | Forgetting upper bound |
 | Sequential SFT (no replay) | Train on A then B, no ambiguity objective | Forgetting lower bound |
-| Sequential SFT + ambiguity | Add ambiguity objective | Main experimental condition |
-| RL fine-tuning (if feasible) | RL stage after SFT | RQ3 |
+| Sequential SFT + ambiguity (SFT) | Add ambiguity-aware SFT objective | Main experimental condition |
+| Sequential SFT + ambiguity (RL) | RL stage after SFT, if feasible | RQ3 |
 
 ### 8. Open questions
 
