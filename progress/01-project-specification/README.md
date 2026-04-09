@@ -44,16 +44,16 @@ Requirements:
 
 #### 4a. Tool-calling datasets (A, B, and C)
 
-Three datasets are used to cover three distinct sequential transitions (A→B, B→C, A→C). For each dataset specify:
+Three ToolBench categories are used as datasets A, B, and C, covering three distinct sequential transitions (A→B, B→C, A→C). All three must have non-overlapping tool schemas and domains.
 
 | | Dataset A | Dataset B | Dataset C |
 |---|---|---|---|
-| Name | | | |
-| Source / URL | | | |
+| Name | ToolBench — Finance | ToolBench — Communication | ToolBench — Travel |
+| Source / URL | `OpenBMB/ToolBench` | `OpenBMB/ToolBench` | `OpenBMB/ToolBench` |
 | Size (train / val / test) | | | |
-| Tool schema format | | | |
-| Domains and tool types | | | |
-| Disjoint from the other two | | | |
+| Tool schema format | OpenAI function-call format | OpenAI function-call format | OpenAI function-call format |
+| Domains and tool types | Finance APIs (e.g. market data, banking, billing) | Communication APIs (e.g. email, messaging, notifications) | Travel APIs (e.g. booking, flight search, itinerary) |
+| Disjoint from the other two | Yes | Yes | Yes |
 
 Requirements:
 - All three datasets must have non-overlapping tool schemas and domains.
@@ -62,7 +62,7 @@ Requirements:
 
 #### 4b. Ambiguity dataset
 
-The ambiguity dataset will be constructed from scratch. Specify:
+The ambiguity dataset is constructed using a hybrid approach (LLM-assisted generation + targeted perturbations). Specify:
 - Construction methodology: how ambiguous requests are generated (e.g. LLM-assisted generation, manual authoring, perturbation of existing tool-calling examples).
 - Operationalised definition of "ambiguous": precise criteria that determine when a request requires clarification rather than a direct tool call (e.g. missing required argument, multiple plausible tools, underspecified intent).
 - Annotation process: who assigns the ground-truth label ("clarification needed" vs. "call directly") and how inter-annotator agreement is measured.
