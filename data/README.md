@@ -4,50 +4,55 @@
 
 | Metric | Value |
 |--------|-------|
-| Train examples | 5111 |
-| Val examples | 435 |
-| Test examples | 2002 |
+| Train examples (win=True) | 2599 |
+| Val examples (win=True) | 222 |
+| Test examples (win=True) | 1007 |
+| Rejected examples (win=False) | 1979 |
 | Unique tools | 980 |
-| Avg examples per tool | 7.7 |
-| Avg query length (words) | 42.3 |
-| Avg tool calls per example | 2.43 |
+| Avg examples per tool | 3.9 |
+| Avg query length (words) | 42.6 |
+| Avg tool calls per example | 2.51 |
 
 ## B_communication (Communication)
 
 | Metric | Value |
 |--------|-------|
-| Train examples | 1132 |
-| Val examples | 98 |
-| Test examples | 431 |
+| Train examples (win=True) | 311 |
+| Val examples (win=True) | 29 |
+| Test examples (win=True) | 127 |
+| Rejected examples (win=False) | 757 |
 | Unique tools | 203 |
-| Avg examples per tool | 8.2 |
-| Avg query length (words) | 40.8 |
-| Avg tool calls per example | 2.15 |
+| Avg examples per tool | 2.3 |
+| Avg query length (words) | 40.9 |
+| Avg tool calls per example | 2.28 |
 
 ## C_travel (Travel)
 
 | Metric | Value |
 |--------|-------|
-| Train examples | 1712 |
-| Val examples | 180 |
-| Test examples | 614 |
+| Train examples (win=True) | 662 |
+| Val examples (win=True) | 77 |
+| Test examples (win=True) | 254 |
+| Rejected examples (win=False) | 956 |
 | Unique tools | 269 |
-| Avg examples per tool | 9.3 |
-| Avg query length (words) | 45.9 |
-| Avg tool calls per example | 2.21 |
+| Avg examples per tool | 3.7 |
+| Avg query length (words) | 45.5 |
+| Avg tool calls per example | 2.29 |
+
+## Files
+
+Each dataset folder contains:
+- `train.jsonl` / `val.jsonl` / `test.jsonl` — win=True examples, OpenAI function-call format, stratified 70/10/20 split by first tool
+- `rejected.jsonl` — win=False examples, same format, no split
 
 ## Disjointness
 
-Tool schemas are category-exclusive by construction — each entry is filtered
-to a single category, so cross-dataset overlap is structurally impossible.
-Verified: Finance ∩ Communication = 0, Finance ∩ Travel = 0, Communication ∩ Travel = 0.
+Finance, Communication, and Travel categories are tool-exclusive — each record is filtered to a single category across all APIs in api_list.
 
-## Quality Checks
+## Quality Checks (win=True splits)
 
-Verified on all splits across all three datasets:
-
-- tool schemas contain `name`, `description`, and `parameters`
+- tool schemas contain `name`, `description`, `parameters`
 - `function.arguments` is valid JSON in every example
-- no empty user messages or empty tool call lists
-- every called tool is present in the accompanying `tools` list
+- no empty user messages or empty tool_calls lists
+- every called tool is present in `tools`
 - no duplicate examples across train/val/test
